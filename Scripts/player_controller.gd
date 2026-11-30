@@ -59,6 +59,10 @@ func _physics_process(delta: float) -> void:
 	if xMove != 0:
 		print_debug(xMove)
 	
+	if Input.is_action_pressed("Attack") and !weapon.isAttacking:
+		if atkCD >= weapon.atkSpeed:
+			atkCD = 0
+			weapon.DoAttack()
 	atkCD += delta
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -66,11 +70,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		isJumping = true
 		xMomentum = xMove
 		Jump()
-	
-	if Input.is_action_pressed("Attack") and !weapon.isAttacking:
-		if atkCD >= weapon.atkSpeed:
-			atkCD = 0
-			weapon.DoAttack()
 	
 	for i in SKILL_ACTIONS.size():
 		if Input.is_action_just_pressed(SKILL_ACTIONS[i]):
