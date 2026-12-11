@@ -1,7 +1,13 @@
 extends Controller
 class_name Player
 
+@onready var rangeTexture:TextureRect = $"Skill Aiming System/TextureRect"
+
+@export_group("Components")
 @export var aimRay:RayCast2D
+@export var skillRange:SkillDetection
+
+@export_group("Skills & Buffs")
 @export var skill1:Skill_processor
 @export var skill2:Skill_processor
 @export var skill3:Skill_processor
@@ -22,11 +28,12 @@ const SKILL_ACTIONS: Array[String] = ["Skill 1", "Skill 2", "Skill 3", "Skill 4"
 
 func _ready() -> void:
 	skillFunctions = {
-		"Skill 1": skill1.ActivateSkill,
-		"Skill 2": skill2.ActivateSkill,
-		"Skill 3": skill3.ActivateSkill,
-		"Skill 4": skill4.ActivateSkill
+		"Skill 1": skill1.ToggleAim,
+		"Skill 2": skill2.ToggleAim,
+		"Skill 3": skill3.ToggleAim,
+		"Skill 4": skill4.ToggleAim
 	}
+	passive.InitPassive(self)
 	Setup("res://Resources/Classes/Variants/no_class_res.tres", Weapon_base.WeaponTypes.FIREARM)
 
 func Setup(classPath:String, wType:Weapon_base.WeaponTypes = currentWeapon):
@@ -56,9 +63,6 @@ func _physics_process(delta: float) -> void:
 	xMove += xMomentum + xMoveBonus
 	MoveChar()
 	
-	if xMove != 0:
-		print_debug(xMove)
-	
 	if Input.is_action_pressed("Attack") and !weapon.isAttacking:
 		if atkCD >= weapon.atkSpeed:
 			atkCD = 0
@@ -73,8 +77,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	
 	for i in SKILL_ACTIONS.size():
 		if Input.is_action_just_pressed(SKILL_ACTIONS[i]):
-			skillFunctions[SKILL_ACTIONS[i]].call(self, self)
-			return
+			skillFunctions[SKILL_ACTIONS[i]].call()
+			break
+	
+	for i in SKILL_ACTIONS.size():
+		if Input.is_action_just_released(SKILL_ACTIONS[i]):
+			skillFunctions[SKILL_ACTIONS[i]].call()
+			break
 
 func Jump():
 	if !isJumping:
@@ -91,7 +100,7 @@ func Jump():
 func Fall():
 	yMove = fallSpeed
 
-func _on_area_2d_area_entered(area: Area2D) -> void:
+func _on_detection_hitbox_area_entered(area: Area2D) -> void:
 	if area is Weapon:
 		if area.isAttacking and area.stats.alignment == area.stats.Allegiance.HOSTILE:
 			var d = area.dmg

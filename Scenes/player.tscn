@@ -6,12 +6,18 @@
 [ext_resource type="Script" uid="uid://da4wqos3jkcal" path="res://Scripts/skills.gd" id="4_vgqql"]
 [ext_resource type="Resource" uid="uid://b52iqau5ij2p7" path="res://Resources/Skills/Base/empty_slot.tres" id="5_fkybt"]
 [ext_resource type="Resource" uid="uid://c6s26yl7v3p5f" path="res://Resources/Skills/Variants/No Class - Paragon/dash_res.tres" id="5_x3wgy"]
+[ext_resource type="Script" uid="uid://bnc8pf5240ljr" path="res://Scripts/skill_detection.gd" id="7_3smsa"]
+[ext_resource type="Texture2D" uid="uid://ga5bu7miy6tc" path="res://Assets/Ellipse 24.png" id="8_8erm5"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_lq7nq"]
 
-[node name="Player Character" type="CharacterBody2D" unique_id=422138606 node_paths=PackedStringArray("aimRay", "skill1", "skill2", "skill3", "skill4", "passive", "buffs", "debuffs", "groundRay", "sprite", "weapon")]
+[sub_resource type="CircleShape2D" id="CircleShape2D_y8knx"]
+radius = 200.0
+
+[node name="Player Character" type="CharacterBody2D" unique_id=422138606 node_paths=PackedStringArray("aimRay", "skillRange", "skill1", "skill2", "skill3", "skill4", "passive", "buffs", "debuffs", "groundRay", "sprite", "weapon")]
 script = ExtResource("1_cvnsp")
 aimRay = NodePath("Aiming Ray")
+skillRange = NodePath("Skill Aiming System/Skill Range")
 skill1 = NodePath("Skills/Skill1")
 skill2 = NodePath("Skills/Skill2")
 skill3 = NodePath("Skills/Skill3")
@@ -32,9 +38,9 @@ texture = ExtResource("1_v0iea")
 scale = Vector2(1, 1.1)
 shape = SubResource("CapsuleShape2D_lq7nq")
 
-[node name="Area2D" type="Area2D" parent="." unique_id=1086317931]
+[node name="Detection Hitbox" type="Area2D" parent="." unique_id=1086317931]
 
-[node name="Player Area" type="CollisionShape2D" parent="Area2D" unique_id=1121950018]
+[node name="Player Area" type="CollisionShape2D" parent="Detection Hitbox" unique_id=1121950018]
 scale = Vector2(1, 1.1)
 shape = SubResource("CapsuleShape2D_lq7nq")
 
@@ -69,7 +75,11 @@ script = ExtResource("4_vgqql")
 skill = ExtResource("5_fkybt")
 player = NodePath("../..")
 
-[node name="Passive" type="Node2D" parent="Skills" unique_id=2134973124]
+[node name="Passive" type="Node2D" parent="Skills" unique_id=2134973124 node_paths=PackedStringArray("player")]
+script = ExtResource("4_vgqql")
+skill = ExtResource("5_fkybt")
+player = NodePath("../..")
+skillType = 1
 
 [node name="Effects" type="Node" parent="." unique_id=1092484594]
 
@@ -77,4 +87,25 @@ player = NodePath("../..")
 
 [node name="Debuffs" type="Node2D" parent="Effects" unique_id=1649235358]
 
-[connection signal="area_entered" from="Area2D" to="." method="_on_area_2d_area_entered"]
+[node name="Skill Aiming System" type="Node2D" parent="." unique_id=406860626]
+
+[node name="Skill Range" type="Area2D" parent="Skill Aiming System" unique_id=17299501]
+script = ExtResource("7_3smsa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Skill Aiming System/Skill Range" unique_id=1128830548]
+shape = SubResource("CircleShape2D_y8knx")
+
+[node name="TextureRect" type="TextureRect" parent="Skill Aiming System" unique_id=770983416]
+visible = false
+anchors_preset = -1
+offset_left = -200.0
+offset_top = -200.0
+offset_right = 200.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_8erm5")
+
+[connection signal="area_entered" from="Detection Hitbox" to="." method="_on_detection_hitbox_area_entered"]
+[connection signal="body_entered" from="Skill Aiming System/Skill Range" to="Skill Aiming System/Skill Range" method="_on_body_entered"]
+[connection signal="body_exited" from="Skill Aiming System/Skill Range" to="Skill Aiming System/Skill Range" method="_on_body_exited"]

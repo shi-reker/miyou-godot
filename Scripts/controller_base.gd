@@ -48,6 +48,7 @@ func MoveChar():
 	
 	if xMove: #apply horizontal movement
 		velocity.x = xMove
+		#print_debug(xMove)
 	else:
 		velocity.x = move_toward(velocity.x, 0, speed)
 	
